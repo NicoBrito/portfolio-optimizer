@@ -8,7 +8,7 @@ risk or a maximum weight per asset.
 - **Service:** https://portfolio-optimizer-api-1s2o.onrender.com
 - **Interactive docs:** https://portfolio-optimizer-api-1s2o.onrender.com/docs
 
-## Try it
+##
 
 From the root of this repository:
 
@@ -38,25 +38,17 @@ Expected response with the sample file:
 
 Assets that are not listed have a weight of 0.
 
+The file needs at least 60 complete days. Days with a missing value are ignored.
+
 > The service runs on a free plan that sleeps when idle, so the first request can take
 > about a minute.
 
-### Parameters
-
-| Parameter | Meaning |
-| --- | --- |
-| `file` | CSV with dates in the first column and one column of daily returns per ticker |
-| `risk_level` | Maximum risk: average loss on the worst 5% of days |
-| `max_weight` | Maximum share of the portfolio in a single asset |
-
-The file needs at least 60 complete days. Days with a missing value are ignored.
-
-## Optimization method
+## Optimization Method
 
 I used **Mean-CVaR optimization**, with the model of Rockafellar and Uryasev (2000).
 
 The goal is to get the highest expected return, without the average loss of the worst
-days going over what the client accepts. I made three decisions to get there.
+days going over what the client accepts. I made three decisions for this.
 
 ### 1. Risk metric: CVaR 95%
 
@@ -86,8 +78,7 @@ returns.
 ### 3. Model: Rockafellar-Uryasev
 
 The first two decisions define what I want: the highest return with a limit on CVaR. This
-model was designed to solve exactly that. It turns the CVaR limit into a linear problem,
-which is solved in milliseconds and always finds the best possible portfolio.
+model was designed to solve exactly that. It turns the CVaR limit into a linear problem that always finds the best possible portfolio.
 
 | Alternative | Why I did not use it |
 | --- | --- |
@@ -97,9 +88,9 @@ which is solved in milliseconds and always finds the best possible portfolio.
 The code is in [`api/optimizer.py`](api/optimizer.py). It uses cvxpy to describe the
 problem and CLARABEL to solve it.
 
-## Run it locally
+## How to run locally
 
-Only [Docker](https://docs.docker.com/get-docker/) is needed. From the root of the repository:
+Only Docker is needed. From the root of the repository:
 
 ```bash
 docker build -t portfolio-optimizer api
@@ -108,12 +99,3 @@ docker run --rm -p 8000:8000 portfolio-optimizer
 
 The API is then available at http://localhost:8000, with its docs at
 http://localhost:8000/docs.
-
-## Project structure
-
-| File | Responsibility |
-| --- | --- |
-| [`api/main.py`](api/main.py) | HTTP: receives the request and returns JSON |
-| [`api/data.py`](api/data.py) | Reads and validates the CSV |
-| [`api/optimizer.py`](api/optimizer.py) | Finds the optimal portfolio |
-| [`api/tests`](api/tests) | Tests, run against the sample file |
