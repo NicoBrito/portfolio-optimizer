@@ -6,9 +6,11 @@ from main import MAX_FILE_BYTES, app
 client = TestClient(app)
 
 
-def post(content: bytes, risk_level="0.02", max_weight="0.15"):
+def post(
+    content: bytes, risk_level="0.02", max_weight="0.15", path="/optimize-portfolio"
+):
     return client.post(
-        "/optimize-portfolio",
+        path,
         files={"file": ("returns.csv", content)},
         data={"risk_level": risk_level, "max_weight": max_weight},
     )
@@ -21,9 +23,19 @@ def test_returns_the_optimal_portfolio(sample_csv, risk_level):
     weights = body["optimal_portfolio"].values()
 
     assert response.status_code == 200
+    assert body.keys() == {"optimal_portfolio"}
     assert sum(weights) == pytest.approx(1)
     assert all(0 < weight <= 0.15 + 1e-6 for weight in weights)
-    assert body["metrics"]["risk"] <= float(risk_level) + 1e-6
+
+
+def test_details_add_metrics_to_the_same_portfolio(sample_csv):
+    details = post(sample_csv, path="/optimize-portfolio/details").json()
+    portfolio = details["optimal_portfolio"]
+    metrics = details["metrics"]
+
+    assert portfolio == post(sample_csv).json()["optimal_portfolio"]
+    assert metrics["asset_returns"].keys() == portfolio.keys()
+    assert metrics["min_risk"] <= metrics["risk"] <= 0.02 + 1e-6
 
 
 def test_explains_why_the_risk_is_too_low(sample_csv):
