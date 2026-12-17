@@ -4,6 +4,7 @@ A REST API that receives the daily returns of a set of assets and answers how mu
 invest in each one. It looks for the highest expected return without exceeding a maximum
 risk or a maximum weight per asset.
 
+- **Web page:** https://nicobrito.github.io/portfolio-optimizer/
 - **Service:** https://portfolio-optimizer-api-1s2o.onrender.com
 - **Interactive docs:** https://portfolio-optimizer-api-1s2o.onrender.com/docs
 
