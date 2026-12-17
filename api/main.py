@@ -1,5 +1,3 @@
-"""HTTP layer: receives the request, calls the optimizer and returns JSON."""
-
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile

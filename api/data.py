@@ -1,5 +1,3 @@
-"""Read and validate the daily returns CSV."""
-
 from io import BytesIO
 
 import numpy as np

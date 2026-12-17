@@ -1,11 +1,10 @@
-"""Mean-CVaR portfolio optimization (Rockafellar & Uryasev, 2000).
+"""
+Mean-CVaR portfolio optimization (Rockafellar & Uryasev, 2000)
 
 Maximize the expected return of the portfolio, subject to:
   - its CVaR 95% does not exceed `risk_level`
   - no asset weighs more than `max_weight`
   - weights add up to 1 and are never negative (no short selling)
-
-Returns, risk and weights are all decimals: 0.02 means 2%.
 """
 
 from dataclasses import dataclass
