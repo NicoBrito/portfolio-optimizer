@@ -32,6 +32,15 @@ def test_accepting_more_risk_gives_more_expected_return(returns):
     assert annual_returns[0] < annual_returns[-1]
 
 
+def test_portfolio_return_is_the_weighted_average_of_its_assets(returns):
+    portfolio = optimize_portfolio(returns, risk_level=0.02, max_weight=0.15)
+    weighted_average = sum(
+        weight * portfolio.asset_returns[ticker]
+        for ticker, weight in portfolio.weights.items()
+    )
+    assert portfolio.annual_return == pytest.approx(weighted_average)
+
+
 def test_without_a_risk_limit_it_fills_the_most_profitable_assets(returns):
     portfolio = optimize_portfolio(returns, risk_level=1.0, max_weight=0.15)
     best_first = returns.mean().sort_values(ascending=False).index

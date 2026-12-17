@@ -31,17 +31,11 @@ Expected response with the sample file:
     "VUG US Equity": 0.15,
     "IAUM US Equity": 0.15,
     "XLY US Equity": 0.15
-  },
-  "metrics": {
-    "annual_return": 0.2469,
-    "risk": 0.0284,
-    "min_risk": 0.0126,
-    "max_risk": 0.0284
   }
 }
 ```
 
-Assets that are not listed have a weight of 0. Metrics are rounded here for readability.
+Assets that are not listed have a weight of 0.
 
 > The service runs on a free plan that sleeps when idle, so the first request can take
 > about a minute.
@@ -53,8 +47,6 @@ Assets that are not listed have a weight of 0. Metrics are rounded here for read
 | `file` | CSV with dates in the first column and one column of daily returns per ticker |
 | `risk_level` | Maximum risk: average loss on the worst 5% of days |
 | `max_weight` | Maximum share of the portfolio in a single asset |
-
-All values are decimals, like the returns in the file: `0.02` means 2%.
 
 The file needs at least 60 complete days. Days with a missing value are ignored.
 
@@ -92,52 +84,29 @@ returns.
 
 ### 3. Model: Rockafellar-Uryasev
 
-This model is designed to work with CVaR. It turns the risk limit into a linear problem,
+The first two decisions define what I want: the highest return with a limit on CVaR. This
+model was designed to solve exactly that. It turns the CVaR limit into a linear problem,
 which is solved in milliseconds and always finds the best possible portfolio.
 
 | Alternative | Why I did not use it |
 | --- | --- |
-| Markowitz | A valid classic, but it measures risk with volatility |
-| Black-Litterman | Needs market data and investor views that are not part of the input |
+| Markowitz | It can also maximize the return, but it limits volatility instead of the losses of the worst days |
+| Black-Litterman | Improves the estimate of the expected returns, but needs market data and investor views that are not part of the input |
 
 The code is in [`api/optimizer.py`](api/optimizer.py). It uses cvxpy to describe the
 problem and CLARABEL to solve it.
 
-## Which risk levels make sense?
-
-The limits are not fixed: the service calculates them for each file and `max_weight`, and
-returns them in `metrics`.
-
-- **`min_risk`** is the risk of the safest portfolio that can be built. Below it there is
-  no solution, so the service answers with an error that states the minimum.
-- **`max_risk`** is the risk of the portfolio with the highest expected return. Above it
-  the answer stays the same, because no other portfolio earns more.
-
-With the sample file and `max_weight=0.15`, the range goes from 1.26% to 2.84%.
-This is why `risk_level=1.0`, which means 100%, does not limit the risk in the example above.
-
 ## Run it locally
 
-Requires [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 if needed.
-
-```bash
-cd api
-uv sync
-uv run uvicorn main:app --reload
-```
-
-The docs are then at http://localhost:8000/docs. To run the tests, from `api`:
-
-```bash
-uv run pytest
-```
-
-Or with Docker, from the root of the repository:
+Only [Docker](https://docs.docker.com/get-docker/) is needed. From the root of the repository:
 
 ```bash
 docker build -t portfolio-optimizer api
 docker run --rm -p 8000:8000 portfolio-optimizer
 ```
+
+The API is then available at http://localhost:8000, with its docs at
+http://localhost:8000/docs.
 
 ## Project structure
 

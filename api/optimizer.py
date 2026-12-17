@@ -25,6 +25,7 @@ TOLERANCE = 1e-6  # differences below this are solver noise
 class OptimalPortfolio:
     weights: dict[str, float]
     annual_return: float
+    asset_returns: dict[str, float]  # past annual return of each asset
     risk: float
     min_risk: float
     max_risk: float
@@ -59,9 +60,11 @@ def optimize_portfolio(
     else:
         weights = _solve(daily_returns, mean_returns, max_weight, risk_level)
 
+    annual_returns = mean_returns * TRADING_DAYS
     return OptimalPortfolio(
         weights=dict(zip(returns.columns, weights.tolist(), strict=True)),
-        annual_return=float(mean_returns @ weights) * TRADING_DAYS,
+        annual_return=float(annual_returns @ weights),
+        asset_returns=dict(zip(returns.columns, annual_returns.tolist(), strict=True)),
         risk=historical_cvar(daily_returns @ weights),
         min_risk=min_risk,
         max_risk=max_risk,
